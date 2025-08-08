@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài giảng: Hệ Vận Động Ở Người - Thầy Lâm</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- MathJax for LaTeX -->
+    <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']]
+      },
+      svg: {
+        fontCache: 'global'
+      }
+    };
+    </script>
+    <script type="text/javascript" id="MathJax-script" async
+      src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js">
+    </script>
+
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background-color: #0f172a; /* slate-900 */
+            color: #e2e8f0; /* slate-200 */
+            background-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"%3E%3Cg fill="%231e293b" fill-opacity="0.4"%3E%3Ccircle cx="50" cy="50" r="1"/%3E%3Ccircle cx="0" cy="50" r="1"/%3E%3Ccircle cx="100" cy="50" r="1"/%3E%3Ccircle cx="50" cy="0" r="1"/%3E%3Ccircle cx="50" cy="100" r="1"/%3E%3Ccircle cx="0" cy="0" r="1"/%3E%3Ccircle cx="100" cy="0" r="1"/%3E%3Ccircle cx="0" cy="100" r="1"/%3E%3Ccircle cx="100" cy="100" r="1"/%3E%3C/g%3E%3C/svg%3E');
+        }
+        
+        /* Theme Colors */
+        :root {
+            --primary-cyan: #00bcd4;
+            --primary-purple: #9c27b0;
+            --accent-pink: #e91e63;
+            --bg-dark: #0f172a; /* slate-900 */
+            --bg-glass: rgba(30, 41, 59, 0.5); /* slate-800 with opacity */
+            --text-light: #e2e8f0; /* slate-200 */
+            --text-medium: #94a3b8; /* slate-400 */
+            --border-glow: rgba(0, 229, 255, 0.3);
+        }
+
+        /* Landing Page Styles */
+        #landing-page {
+            background-image: linear-gradient(rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.7)), url('https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?q=80&w=2071&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* Main CTA Button */
+        .btn-cta {
+            background-image: linear-gradient(to right, var(--primary-purple), var(--primary-cyan));
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .btn-cta:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(0, 188, 212, 0.5);
+        }
+
+        /* Secondary Button */
+        .btn-secondary {
+            background-color: var(--primary-cyan);
+            transition: background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .btn-secondary:hover {
+            background-color: #00d4ef;
+            box-shadow: 0 0 15px rgba(0, 188, 212, 0.4);
+        }
+        
+        .btn-accent {
+            background-color: var(--accent-pink);
+            color: white;
+        }
+        .btn-accent:hover {
+             background-color: #f06292;
+        }
+
+        /* Tab Styles */
+        .tab-button {
+            transition: all 0.3s ease;
+            border-bottom: 4px solid transparent;
+            color: var(--text-medium);
+        }
+        .tab-button.active {
+            color: var(--primary-cyan);
+            border-bottom-color: var(--primary-cyan);
+            font-weight: 700;
+        }
+        .tab-button:not(.active):hover {
+            color: var(--text-light);
+            border-bottom-color: var(--border-glow);
+        }
+
+        /* Content Card Styles */
+        .content-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-glow);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        /* Modal Styles */
+        .modal {
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+        }
+        .modal-content {
+            background: var(--bg-dark);
+            border: 1px solid var(--border-glow);
+            max-height: 80vh;
+        }
+        
+        .loader {
+            border: 4px solid #334155; /* slate-700 */
+            border-top: 4px solid var(--primary-cyan);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Quiz Tab Specific Styles */
+        #quiz-tab .option-button {
+            background-color: #1e293b; /* slate-800 */
+            border: 2px solid #334155; /* slate-700 */
+            color: var(--text-light);
+            transition: all 0.2s ease;
+        }
+        #quiz-tab .option-button:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            border-color: var(--primary-cyan);
+        }
+        #quiz-tab .option-button.selected {
+            border-color: var(--primary-cyan);
+            background-color: rgba(0, 188, 212, 0.2);
+        }
+        #quiz-tab .correct {
+            background-color: rgba(22, 163, 74, 0.2) !important; /* green-600/20 */
+            border-left-color: #16a34a !important; /* green-600 */
+        }
+        #quiz-tab .incorrect {
+            background-color: rgba(220, 38, 38, 0.2) !important; /* red-600/20 */
+            border-left-color: #dc2626 !important; /* red-600 */
+        }
+        #quiz-tab .submit-button {
+            background-color: var(--primary-purple);
+        }
+        #quiz-tab .submit-button:hover {
+            background-color: #af2bbb;
+        }
+        #quiz-tab .neon-button {
+            background-color: var(--primary-cyan);
+            color: var(--bg-dark);
+            box-shadow: none;
+        }
+        #quiz-tab .neon-button:hover:not(:disabled) {
+            background-color: #00d4ef;
+        }
+         #quiz-tab .glass-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-glow);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+         }
+         #quiz-tab .progress-bar-inner {
+            background: linear-gradient(90deg, var(--primary-purple), var(--primary-cyan));
+         }
+    </style>
+</head>
+<body class="text-text-light">
+
+    <!-- =========== Landing Page =========== -->
+    <div id="landing-page" class="h-screen w-screen flex flex-col items-center justify-center p-4 relative transition-opacity duration-500">
+        <!-- Advertisement -->
+        <div id="ad-banner" class="absolute top-4 right-4 p-2 rounded-lg shadow-lg max-w-xs flex items-start space-x-2 z-20" style="background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(5px); border: 1px solid var(--border-glow);">
+            <img src="https://i.imgur.com/rVDCqqi.png" alt="Quảng cáo" class="w-24 h-auto rounded" onerror="this.onerror=null;this.src='https://placehold.co/96x96/ccc/fff?text=Ad+Image';">
+            <div class="flex-1">
+                <p class="text-sm font-semibold text-cyan-300">Khóa học Sinh học Nâng cao</p>
+                <p class="text-xs text-slate-300">Đăng ký ngay để nhận ưu đãi!</p>
+                <a href="#" class="text-xs text-pink-400 hover:underline">Xem chi tiết</a>
+            </div>
+            <button id="close-ad-btn" class="text-slate-400 hover:text-white">&times;</button>
+        </div>
+
+        <div class="text-center z-10">
+            <h2 class="text-xl md:text-2xl text-cyan-300 font-semibold">Bài giảng Sinh học lớp 8</h2>
+            <h1 class="text-4xl md:text-6xl lg:text-7xl font-extrabold my-4 text-white drop-shadow-[0_0_15px_rgba(0,188,212,0.8)]">HỆ VẬN ĐỘNG Ở NGƯỜI</h1>
+            <p class="text-lg md:text-xl text-slate-300 font-medium">Thực hiện bởi: Thầy Lâm</p>
+            <button id="start-btn" class="mt-8 btn-cta text-white font-bold py-4 px-10 rounded-full text-lg shadow-lg">
+                Bắt đầu học
+            </button>
+        </div>
+    </div>
+
+    <!-- =========== Main Content =========== -->
+    <main id="main-content" class="hidden max-w-5xl mx-auto p-4 md:p-8">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-cyan-300">Bài giảng: Hệ Vận Động Ở Người</h1>
+            <p class="text-lg text-text-medium">Với Thầy Lâm</p>
+        </header>
+
+        <!-- Tab Navigation -->
+        <div class="border-b border-slate-700 mb-8">
+            <nav class="flex justify-center -mb-px space-x-4 md:space-x-8" aria-label="Tabs">
+                <button class="tab-button py-4 px-1 text-base md:text-lg font-medium" data-tab="intro">Giới thiệu</button>
+                <button class="tab-button py-4 px-1 text-base md:text-lg font-medium" data-tab="structure">Cấu tạo</button>
+                <button class="tab-button py-4 px-1 text-base md:text-lg font-medium" data-tab="function">Chức năng</button>
+                <button class="tab-button py-4 px-1 text-base md:text-lg font-medium" data-tab="quiz">Kiểm tra</button>
+            </nav>
+        </div>
+
+        <!-- Tab Content -->
+        <div id="tab-content">
+            <!-- Intro Tab -->
+            <div id="intro-tab" class="tab-panel">
+                <div class="content-card rounded-lg p-6 md:p-8">
+                    <h2 class="text-2xl font-bold text-cyan-300 mb-4">Lời chào từ Thầy Lâm</h2>
+                    <div class="space-y-4 text-text-medium leading-relaxed">
+                        <p>Chào các em, những nhà du hành vũ trụ trẻ tuổi đang khám phá thiên hà mang tên "Cơ Thể Người"! Hôm nay, thầy Lâm sẽ là thuyền trưởng, dẫn dắt các em đi qua một tinh vân kỳ vĩ nhất: <strong class="text-cyan-400">Hệ Vận Động</strong>!</p>
+                        <p>Hãy tưởng tượng cơ thể mình là một con tàu vũ trụ. Con tàu đó cần một bộ khung vững chãi để bay xuyên không gian, những khớp nối linh hoạt để né tránh thiên thạch, và những động cơ mạnh mẽ để tạo ra lực đẩy. Toàn bộ hệ thống đó chính là Hệ Vận Động của chúng ta!</p>
+                        <blockquote class="mt-6 p-4 border-l-4 border-cyan-500 bg-slate-800/50 rounded-r-lg">
+                            <p class="text-lg font-semibold text-cyan-300">Tình huống có vấn đề:</p>
+                            <p class="text-text-medium italic">"Tại sao phi hành gia ngoài không gian lại có nguy cơ loãng xương, tương tự như người già trên Trái Đất hay bị gãy xương? Bí mật nào ẩn sau sự dẻo dai của bộ xương chúng ta?"</p>
+                        </blockquote>
+                        <p class="pt-4">Trong bài học này, chúng ta sẽ cùng nhau giải mã những bí ẩn đó. Nào, hãy thắt dây an toàn và cùng thầy bắt đầu hành trình khám phá nhé!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Structure Tab -->
+            <div id="structure-tab" class="tab-panel hidden">
+                <div class="content-card rounded-lg p-6 md:p-8">
+                    <h2 class="text-2xl font-bold text-cyan-300 mb-4">Phần 1: Cấu tạo của Hệ Vận Động</h2>
+                    <div class="space-y-4 text-text-medium leading-relaxed">
+                        <p>Hệ vận động của chúng ta giống như một trạm không gian phức hợp, gồm 3 module chính kết nối với nhau:</p>
+                        <ul class="list-disc list-inside space-y-2 pl-4 marker:text-cyan-400">
+                            <li><strong>Bộ xương (Khung tàu):</strong> Là bộ khung chính, gồm khoảng 206 "thanh dầm" ở người trưởng thành, giúp định hình và bảo vệ các phi hành gia (cơ quan) bên trong.</li>
+                            <li><strong>Hệ cơ (Động cơ đẩy):</strong> Gồm khoảng 600 "động cơ" bám vào khung tàu, có khả năng co giãn để tạo ra lực đẩy và di chuyển con tàu.</li>
+                            <li><strong>Khớp xương (Các module nối):</strong> Là điểm kết nối linh hoạt giữa các "thanh dầm", giúp con tàu có thể thay đổi hướng và thực hiện các thao tác phức tạp.</li>
+                        </ul>
+                        <p>Sự kết hợp này tạo nên một cấu trúc vừa vững chắc vừa linh hoạt, sẵn sàng cho mọi chuyến du hành.</p>
+                        <button id="open-experiment-btn" class="w-full mt-6 btn-secondary text-white font-bold py-3 px-6 rounded-lg">
+                            Xem Thí Nghiệm Mô Phỏng 3D
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Function Tab -->
+            <div id="function-tab" class="tab-panel hidden">
+                <div class="content-card rounded-lg p-6 md:p-8">
+                    <h2 class="text-2xl font-bold text-cyan-300 mb-4">Phần 2: Chức năng của Hệ Vận Động</h2>
+                     <div class="space-y-6 text-text-medium leading-relaxed">
+                        <div>
+                            <p>Hệ vận động không chỉ là "bộ giáp" cho con tàu cơ thể. Nó có những vai trò cực kỳ quan trọng:</p>
+                            <ul class="list-disc list-inside space-y-2 mt-2 pl-4 marker:text-cyan-400">
+                                <li><strong>Nâng đỡ và tạo hình dáng:</strong> Giống như khung của một con tàu vũ trụ, bộ xương tạo nên hình dáng và giúp chúng ta đứng vững trước lực hút Trái Đất.</li>
+                                <li><strong>Bảo vệ (Khiên năng lượng):</strong> Hộp sọ bảo vệ trung tâm chỉ huy (não), lồng ngực che chắn cho lò phản ứng hạt nhân (tim) và hệ thống lọc khí (phổi).</li>
+                                <li><strong>Vận động (Di chuyển):</strong> Sự phối hợp giữa xương, khớp và cơ giúp chúng ta di chuyển, khám phá thế giới.</li>
+                                <li><strong>Nơi tạo máu (Xưởng sản xuất):</strong> Tủy đỏ trong các xương xốp là "nhà máy" sản xuất các tế bào máu, những công nhân vận chuyển oxy và chất dinh dưỡng.</li>
+                                <li><strong>Dự trữ khoáng chất (Kho hàng):</strong> Xương là kho dự trữ Canxi và Photpho, những vật liệu quan trọng để sửa chữa và nâng cấp con tàu.</li>
+                            </ul>
+                        </div>
+                        <div>
+                             <h3 class="text-xl font-semibold text-cyan-400 mb-2">Video minh họa: Hệ vận động hoạt động như thế nào?</h3>
+                             <div class="aspect-w-16 aspect-h-9 rounded-lg overflow-hidden shadow-lg border border-[var(--border-glow)]">
+                                <iframe src="https://www.youtube.com/embed/-yjeBtnXtFs" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Tab -->
+            <div id="quiz-tab" class="tab-panel hidden">
+                <!-- Content from user's file will be injected here -->
+            </div>
+        </div>
+    </main>
+    
+    <!-- =========== Floating AI Chat Button =========== -->
+    <button id="open-chat-btn" class="fixed bottom-6 right-6 bg-purple-600 text-white w-16 h-16 rounded-full shadow-lg flex items-center justify-center text-3xl hover:bg-purple-700 transition-transform hover:scale-110 z-50">
+        🤖
+    </button>
+    
+    <!-- =========== Modals =========== -->
+    <!-- Experiment Modal -->
+    <div id="experiment-modal" class="modal hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="modal-content rounded-lg shadow-2xl w-full max-w-4xl flex flex-col">
+            <div class="flex justify-between items-center p-4 border-b border-slate-700">
+                <h3 class="text-xl font-bold text-cyan-300">Thí nghiệm mô phỏng 3D</h3>
+                <button class="close-modal-btn text-slate-400 hover:text-white text-3xl" data-modal-id="experiment-modal">&times;</button>
+            </div>
+            <div class="flex-grow p-1 bg-white">
+                <iframe id="experiment-iframe" class="w-full h-full border-0" src="" title="Thí nghiệm mô phỏng 3D"></iframe>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Gemini Chat Modal -->
+    <div id="chat-modal" class="modal hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="modal-content rounded-lg shadow-2xl w-full max-w-lg flex flex-col">
+            <div class="flex justify-between items-center p-4 border-b border-slate-700">
+                <h3 class="text-xl font-bold text-cyan-300">Hỏi Thầy Lâm (Trợ lý AI)</h3>
+                <button class="close-modal-btn text-slate-400 hover:text-white text-3xl" data-modal-id="chat-modal">&times;</button>
+            </div>
+            <div id="chat-messages" class="flex-grow p-4 overflow-y-auto space-y-4">
+                 <!-- Chat messages will appear here -->
+                 <div class="flex justify-start">
+                    <div class="bg-slate-700 p-3 rounded-lg rounded-bl-none max-w-xs">
+                        Chào em, em có câu hỏi gì về Hệ Vận Động không?
+                    </div>
+                </div>
+            </div>
+            <div id="chat-loader" class="hidden p-4 flex items-center gap-3">
+                <div class="loader !w-6 !h-6"></div>
+                <p class="text-text-medium">Thầy Lâm đang suy nghĩ...</p>
+            </div>
+            <div class="p-4 border-t border-slate-700">
+                <form id="chat-form" class="flex items-center gap-2">
+                    <input type="text" id="chat-input" placeholder="Nhập câu hỏi của bạn..." class="w-full p-2 bg-slate-800 border border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-400" autocomplete="off">
+                    <button type="submit" class="btn-secondary text-white font-bold py-2 px-4 rounded-lg">Gửi</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // ===================================================================================
+        // UNIFIED SCRIPT
+        // ===================================================================================
+
+        // --- CONFIG & API SCRIPT ---
+        const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwOYmJl8nzkapOT7CEmxWUaGGONlnPwoGaWuS3CgEQDPlQc0RwhD4NGQwVVbjQ66mCt/exec';
+
+        function callBackendApi(action, payload) {
+            return fetch(WEB_APP_URL, {
+                method: 'POST',
+                mode: 'cors',
+                redirect: 'follow',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action, ...payload })
+            })
+            .then(response => {
+                if (!response.ok) throw new Error(`Network response was not ok: ${response.statusText}`);
+                return response.json();
+            })
+            .catch(error => {
+                console.error('Backend API Call Error:', error);
+                // Return a specific error object for the caller to handle
+                if (action === 'askAI') {
+                    return { answer: "Đã có lỗi xảy ra khi kết nối đến trợ lý AI. Em vui lòng kiểm tra lại kết nối mạng." };
+                }
+                alert(`Không thể kết nối đến máy chủ. Vui lòng thử lại sau.\nChi tiết: ${error.message}`);
+                return Promise.reject({ error: error.message });
+            });
+        }
+
+        async function sendChatMessage(event) {
+            event.preventDefault();
+            const input = document.getElementById('chat-input');
+            const messagesContainer = document.getElementById('chat-messages');
+            const loader = document.getElementById('chat-loader');
+            const form = document.getElementById('chat-form');
+
+            const userQuestion = input.value.trim();
+            if (!userQuestion) return;
+
+            // Display user's question
+            const userMessageDiv = document.createElement('div');
+            userMessageDiv.className = 'flex justify-end';
+            userMessageDiv.innerHTML = `<div class="bg-purple-600 text-white p-3 rounded-lg rounded-br-none max-w-xs">${userQuestion}</div>`;
+            messagesContainer.appendChild(userMessageDiv);
+            
+            input.value = '';
+            form.style.pointerEvents = 'none';
+            loader.classList.remove('hidden');
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+            // Call the backend for AI chat
+            const payload = { question: userQuestion, subject: 'biology' };
+            const response = await callBackendApi('askAI', payload);
+
+            // Display AI's response
+            const aiMessageDiv = document.createElement('div');
+            aiMessageDiv.className = 'flex justify-start';
+            aiMessageDiv.innerHTML = `<div class="bg-slate-700 p-3 rounded-lg rounded-bl-none max-w-xs">${(response.answer || 'Rất tiếc, thầy chưa thể trả lời câu hỏi này.').replace(/\n/g, '<br>')}</div>`;
+            messagesContainer.appendChild(aiMessageDiv);
+
+            loader.classList.add('hidden');
+            form.style.pointerEvents = 'auto';
+            input.focus();
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // --- MAIN PAGE SCRIPT ---
+        const landingPage = document.getElementById('landing-page');
+        const mainContent = document.getElementById('main-content');
+        const startBtn = document.getElementById('start-btn');
+        const adBanner = document.getElementById('ad-banner');
+        const closeAdBtn = document.getElementById('close-ad-btn');
+
+        startBtn.addEventListener('click', () => {
+            landingPage.classList.add('opacity-0');
+            setTimeout(() => {
+                landingPage.classList.add('hidden');
+                mainContent.classList.remove('hidden');
+                switchTab('intro');
+            }, 500);
+        });
+
+        closeAdBtn.addEventListener('click', () => {
+            adBanner.style.display = 'none';
+        });
+
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const tabPanels = document.querySelectorAll('.tab-panel');
+        let quizInitialized = false;
+
+        window.switchTab = function(tabId) {
+            tabButtons.forEach(button => {
+                button.classList.toggle('active', button.dataset.tab === tabId);
+            });
+
+            tabPanels.forEach(panel => {
+                panel.classList.toggle('hidden', panel.id !== `${tabId}-tab`);
+            });
+            
+            if (tabId === 'quiz' && !quizInitialized) {
+                initializeQuiz();
+                quizInitialized = true;
+            }
+        }
+
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => switchTab(button.dataset.tab));
+        });
+        
+        const openExperimentBtn = document.getElementById('open-experiment-btn');
+        const experimentModal = document.getElementById('experiment-modal');
+        const experimentIframe = document.getElementById('experiment-iframe');
+        const experimentUrl = 'https://human.biodigital.com/view?id=production/maleAdult/bone_marrow_biopsy&lang=en';
+        
+        const openChatBtn = document.getElementById('open-chat-btn');
+        const chatModal = document.getElementById('chat-modal');
+        const chatForm = document.getElementById('chat-form');
+
+        openExperimentBtn.addEventListener('click', () => {
+            experimentIframe.src = experimentUrl;
+            experimentModal.classList.remove('hidden');
+        });
+        
+        openChatBtn.addEventListener('click', () => {
+            chatModal.classList.remove('hidden');
+        });
+
+        chatForm.addEventListener('submit', sendChatMessage);
+
+        document.querySelectorAll('.close-modal-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const modal = document.getElementById(btn.dataset.modalId);
+                modal.classList.add('hidden');
+                if (btn.dataset.modalId === 'experiment-modal') {
+                    experimentIframe.src = ''; // Stop loading to save resources
+                }
+            });
+        });
+
+        function initializeQuiz() {
+            const quizContainer = document.getElementById('quiz-tab');
+            quizContainer.innerHTML = `
+                <div id="app-container" class="w-full max-w-4xl mx-auto">
+                    <div id="start-screen" class="glass-card p-8 rounded-2xl text-center">
+                        <h1 class="text-2xl font-bold text-cyan-300 mb-2">Bài Kiểm Tra Củng Cố Kiến Thức</h1>
+                        <p class="text-text-medium mb-6">Hãy kiểm tra xem bạn đã nắm vững bài học chưa nhé!</p>
+                        <div class="max-w-md mx-auto">
+                            <input type="text" id="student-name" placeholder="Nhập họ và tên của bạn..." class="w-full p-3 rounded-lg bg-slate-800 border border-slate-600 text-white focus:outline-none focus:ring-2 focus:ring-cyan-400 mb-4 text-center">
+                            <button id="start-button-quiz" class="w-full neon-button font-bold py-3 px-6 rounded-lg text-lg">Bắt đầu làm bài</button>
+                        </div>
+                    </div>
+                    <div id="quiz-screen" class="hidden">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 id="question-counter" class="text-xl font-bold text-cyan-300">Câu 1 / 15</h2>
+                            <div class="text-purple-400 font-semibold">Chủ đề: Hệ Vận Động</div>
+                        </div>
+                        <div class="w-full bg-slate-700 rounded-full h-2.5 mb-6">
+                            <div id="progress-bar" class="progress-bar-inner h-2.5 rounded-full" style="width: 0%"></div>
+                        </div>
+                        <div class="glass-card p-6 md:p-8 rounded-2xl">
+                            <p id="question-text" class="text-xl font-semibold mb-6 min-h-[6rem] text-text-light"></p>
+                            <div id="answer-options" class="space-y-3"></div>
+                            <div id="navigation-buttons" class="flex justify-between items-center mt-8 space-x-4">
+                                <button id="previous-button" class="flex-1 neon-button font-bold py-3 px-6 rounded-lg text-lg">Câu trước</button>
+                                <button id="submit-quiz-button" class="flex-1 submit-button font-bold py-3 px-6 rounded-lg text-lg text-white">Nộp Bài</button>
+                                <button id="next-button" class="flex-1 neon-button font-bold py-3 px-6 rounded-lg text-lg">Câu sau</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="results-screen" class="hidden">
+                        <div class="glass-card p-8 rounded-2xl text-center">
+                            <h2 class="text-3xl font-bold text-cyan-300 mb-2">Hoàn thành!</h2>
+                            <p id="feedback-comment" class="text-lg text-text-medium mb-4"></p>
+                            <div class="flex justify-center items-baseline gap-4 mb-6">
+                                <p class="text-5xl font-extrabold text-white"><span id="correct-count">0</span>/<span id="total-count">0</span></p>
+                                <p class="text-2xl font-bold text-cyan-400">(<span id="percentage">0</span>%)</p>
+                            </div>
+                            <div id="ai-analysis-container" class="text-left bg-slate-800/50 p-6 rounded-lg my-6 border-l-4 border-cyan-500">
+                                <h3 class="text-xl font-bold text-cyan-300 mb-3">💡 Gợi ý từ Thầy Lâm:</h3>
+                                <p id="ai-analysis" class="text-text-medium whitespace-pre-wrap"></p>
+                            </div>
+                            <div id="detailed-results" class="mt-8 text-left space-y-4"></div>
+                            <button id="restart-button" class="w-full max-w-md mx-auto mt-8 neon-button font-bold py-3 px-6 rounded-lg text-lg">Làm lại bài</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="loading-overlay" class="hidden fixed inset-0 bg-slate-900/80 flex flex-col items-center justify-center z-50">
+                    <div class="loader border-4 border-slate-600 border-t-4 border-t-cyan-400 rounded-full w-12 h-12 animate-spin"></div>
+                    <p id="loading-text" class="text-cyan-300 mt-4 text-lg">Đang tải câu hỏi...</p>
+                </div>
+                <div id="confirm-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50">
+                    <div class="glass-card p-8 rounded-2xl text-center max-w-md w-full mx-4">
+                        <h3 class="text-2xl font-bold text-cyan-300 mb-4">Xác nhận Nộp bài</h3>
+                        <p id="confirm-modal-text" class="text-text-medium mb-8"></p>
+                        <div class="flex justify-center gap-4">
+                            <button id="confirm-modal-cancel" class="flex-1 neon-button cancel-button font-bold py-3 px-6 rounded-lg text-lg bg-slate-600">Quay lại</button>
+                            <button id="confirm-modal-ok" class="flex-1 submit-button font-bold py-3 px-6 rounded-lg text-lg text-white">Nộp bài</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            runQuizScript();
+        }
+
+        // --- QUIZ SCRIPT ---
+        function runQuizScript() {
+            const quizTab = document.getElementById('quiz-tab');
+            const startScreen = quizTab.querySelector('#start-screen');
+            const quizScreen = quizTab.querySelector('#quiz-screen');
+            const resultsScreen = quizTab.querySelector('#results-screen');
+            const loadingOverlay = quizTab.querySelector('#loading-overlay');
+            const loadingText = quizTab.querySelector('#loading-text');
+
+            const studentNameInput = quizTab.querySelector('#student-name');
+            const startButton = quizTab.querySelector('#start-button-quiz');
+            const previousButton = quizTab.querySelector('#previous-button');
+            const nextButton = quizTab.querySelector('#next-button');
+            const submitQuizButton = quizTab.querySelector('#submit-quiz-button');
+            const restartButton = quizTab.querySelector('#restart-button');
+
+            const questionCounter = quizTab.querySelector('#question-counter');
+            const progressBar = quizTab.querySelector('#progress-bar');
+            const questionText = quizTab.querySelector('#question-text');
+            const answerOptions = quizTab.querySelector('#answer-options');
+
+            const correctCountEl = quizTab.querySelector('#correct-count');
+            const totalCountEl = quizTab.querySelector('#total-count');
+            const percentageEl = quizTab.querySelector('#percentage');
+            const feedbackCommentEl = quizTab.querySelector('#feedback-comment');
+            const aiAnalysisEl = quizTab.querySelector('#ai-analysis');
+            const detailedResultsEl = quizTab.querySelector('#detailed-results');
+            
+            const confirmModal = quizTab.querySelector('#confirm-modal');
+            const confirmModalText = quizTab.querySelector('#confirm-modal-text');
+            const confirmModalCancel = quizTab.querySelector('#confirm-modal-cancel');
+            const confirmModalOk = quizTab.querySelector('#confirm-modal-ok');
+
+            let state = {
+                studentName: '',
+                questions: [],
+                currentQuestionIndex: 0,
+                answers: [],
+                correctAnswers: [],
+                questionStartTime: 0,
+            };
+
+            startButton.addEventListener('click', startQuiz);
+            previousButton.addEventListener('click', handlePreviousQuestion);
+            nextButton.addEventListener('click', handleNextQuestion);
+            submitQuizButton.addEventListener('click', confirmAndSubmitQuiz);
+            restartButton.addEventListener('click', () => {
+                resultsScreen.classList.add('hidden');
+                startScreen.classList.remove('hidden');
+                detailedResultsEl.innerHTML = '';
+            });
+            confirmModalCancel.addEventListener('click', () => confirmModal.classList.add('hidden'));
+            confirmModalOk.addEventListener('click', () => {
+                confirmModal.classList.add('hidden');
+                submitQuiz();
+            });
+
+            function showLoading(message) {
+                loadingText.textContent = message;
+                loadingOverlay.classList.remove('hidden');
+                loadingOverlay.classList.add('flex');
+            }
+
+            function hideLoading() {
+                loadingOverlay.classList.add('hidden');
+                loadingOverlay.classList.remove('flex');
+            }
+
+            async function startQuiz() {
+                const name = studentNameInput.value.trim();
+                if (!name) {
+                    alert('Vui lòng nhập họ và tên của bạn.');
+                    return;
+                }
+                state.studentName = name;
+                showLoading('Đang tải câu hỏi...');
+
+                try {
+                    const data = await callBackendApi('getQuestions', { studentName: state.studentName, adaptiveMode: true });
+                    if (data.error || !data.questions || data.questions.length === 0) {
+                        alert('Không thể tải câu hỏi. Vui lòng thử lại.');
+                        hideLoading();
+                        return;
+                    }
+                    state.questions = data.questions; 
+                    state.currentQuestionIndex = 0;
+                    state.answers = new Array(state.questions.length).fill(null);
+                    startScreen.classList.add('hidden');
+                    quizScreen.classList.remove('hidden');
+                    renderQuestion();
+                } catch (e) {
+                    // Error is handled in callBackendApi
+                    hideLoading();
+                } finally {
+                    hideLoading();
+                }
+            }
+            
+            function renderQuestion() {
+                const question = state.questions[state.currentQuestionIndex];
+                if (!question) return;
+
+                questionText.innerHTML = question.question;
+                questionCounter.textContent = `Câu ${state.currentQuestionIndex + 1} / ${state.questions.length}`;
+                progressBar.style.width = `${((state.currentQuestionIndex + 1) / state.questions.length) * 100}%`;
+                
+                answerOptions.innerHTML = '';
+                const savedAnswer = state.answers[state.currentQuestionIndex];
+
+                switch (question.type) {
+                    case 'mc':
+                        question.options.forEach((option, index) => {
+                            const button = document.createElement('button');
+                            button.className = 'w-full p-4 rounded-lg text-left option-button';
+                            button.innerHTML = option;
+                            button.dataset.answer = index;
+                            button.onclick = () => selectAnswer(button, true);
+                            if (savedAnswer && savedAnswer.answer === index) {
+                                button.classList.add('selected');
+                            }
+                            answerOptions.appendChild(button);
+                        });
+                        break;
+                    case 'tf':
+                        const trueButton = document.createElement('button');
+                        trueButton.className = 'w-full p-4 rounded-lg text-left option-button';
+                        trueButton.textContent = 'Đúng';
+                        trueButton.dataset.answer = 'true';
+                        trueButton.onclick = () => selectAnswer(trueButton, true);
+                        if (savedAnswer && savedAnswer.answer === true) {
+                            trueButton.classList.add('selected');
+                        }
+                        answerOptions.appendChild(trueButton);
+                        
+                        const falseButton = document.createElement('button');
+                        falseButton.className = 'w-full p-4 rounded-lg text-left option-button';
+                        falseButton.textContent = 'Sai';
+                        falseButton.dataset.answer = 'false';
+                        falseButton.onclick = () => selectAnswer(falseButton, true);
+                         if (savedAnswer && savedAnswer.answer === false) {
+                            falseButton.classList.add('selected');
+                        }
+                        answerOptions.appendChild(falseButton);
+                        break;
+                    case 'fib':
+                        const input = document.createElement('input');
+                        input.type = 'text';
+                        input.className = 'w-full p-3 rounded-lg bg-slate-800 border border-slate-600 text-white focus:outline-none focus:ring-2 focus:ring-cyan-400';
+                        input.placeholder = 'Nhập câu trả lời của bạn...';
+                        input.id = 'fib-input';
+                        if (savedAnswer) {
+                            input.value = savedAnswer.answer;
+                        }
+                        answerOptions.appendChild(input);
+                        break;
+                }
+                
+                updateNavButtons();
+                state.questionStartTime = Date.now();
+            }
+
+            function updateNavButtons() {
+                previousButton.disabled = state.currentQuestionIndex === 0;
+                nextButton.disabled = state.currentQuestionIndex === state.questions.length - 1;
+            }
+
+            function saveCurrentAnswer() {
+                const question = state.questions[state.currentQuestionIndex];
+                if (!question) return;
+                let studentAnswer;
+
+                switch (question.type) {
+                    case 'mc':
+                    case 'tf':
+                        const selectedOption = answerOptions.querySelector('.selected');
+                        if (selectedOption) {
+                            studentAnswer = selectedOption.dataset.answer;
+                            if (question.type === 'mc') studentAnswer = parseInt(studentAnswer);
+                            if (question.type === 'tf') studentAnswer = (studentAnswer === 'true');
+                        }
+                        break;
+                    case 'fib':
+                        const input = document.getElementById('fib-input');
+                        if (input && input.value.trim()) {
+                           studentAnswer = input.value.trim();
+                        }
+                        break;
+                }
+                
+                if (studentAnswer !== undefined && studentAnswer !== null) {
+                     const timeTaken = Math.round((Date.now() - state.questionStartTime) / 1000);
+                     state.answers[state.currentQuestionIndex] = {
+                        id: question.id,
+                        answer: studentAnswer,
+                        timeTaken: timeTaken
+                    };
+                }
+            }
+
+            function handleNextQuestion() {
+                saveCurrentAnswer();
+                if (state.currentQuestionIndex < state.questions.length - 1) {
+                    state.currentQuestionIndex++;
+                    renderQuestion();
+                }
+            }
+
+            function handlePreviousQuestion() {
+                saveCurrentAnswer();
+                if (state.currentQuestionIndex > 0) {
+                    state.currentQuestionIndex--;
+                    renderQuestion();
+                }
+            }
+
+            function confirmAndSubmitQuiz() {
+                saveCurrentAnswer();
+                const unansweredCount = state.answers.filter(a => a === null).length;
+                let msg = "Bạn có chắc chắn muốn nộp bài không?";
+                if (unansweredCount > 0) {
+                    msg += `<br><br><span class='text-yellow-400 font-semibold'>Lưu ý: Bạn còn ${unansweredCount} câu chưa trả lời.</span>`;
+                }
+                confirmModalText.innerHTML = msg;
+                confirmModal.classList.remove('hidden');
+            }
+            
+            async function submitQuiz() {
+                showLoading('Đang chấm bài...');
+                const finalAnswers = state.answers.filter(a => a !== null);
+                try {
+                    const results = await callBackendApi('submitQuiz', {
+                        studentName: state.studentName,
+                        answers: finalAnswers,
+                        questionIds: state.questions.map(q => q.id)
+                    });
+                    if (results.error) {
+                        alert(`Có lỗi xảy ra: ${results.error}`);
+                        return;
+                    }
+                    state.correctAnswers = results.correctAnswers;
+                    quizScreen.classList.add('hidden');
+                    resultsScreen.classList.remove('hidden');
+                    displayResults(results);
+                } finally {
+                     hideLoading();
+                }
+            }
+
+            function displayResults(results) {
+                correctCountEl.textContent = results.correctCount;
+                totalCountEl.textContent = results.total;
+                percentageEl.textContent = results.percentage;
+                feedbackCommentEl.textContent = results.feedbackComment;
+                aiAnalysisEl.textContent = results.analysis || "Hãy ôn lại bài để nắm vững kiến thức hơn nhé!";
+
+                detailedResultsEl.innerHTML = '<h3 class="text-2xl font-bold text-cyan-300 mb-4 text-center">Xem lại bài làm</h3>';
+                state.questions.forEach((q, index) => {
+                    const resultDiv = document.createElement('div');
+                    const studentAnswerData = state.answers[index];
+                    const correctAnswerData = state.correctAnswers.find(ca => ca.id === q.id);
+                    
+                    let studentAnswerText = '<i>Chưa trả lời</i>';
+                    let isCorrect = false;
+
+                    if (studentAnswerData && correctAnswerData) {
+                        const studentAns = studentAnswerData.answer;
+                        const correctAns = correctAnswerData.correctAnswer;
+                        
+                        if (q.type === 'mc') {
+                            studentAnswerText = q.options[studentAns] || 'Lựa chọn không hợp lệ';
+                        } else if (q.type === 'tf') {
+                            studentAnswerText = studentAns ? 'Đúng' : 'Sai';
+                        } else {
+                            studentAnswerText = studentAns;
+                        }
+
+                        if (String(studentAns).trim().toLowerCase() == String(correctAns).trim().toLowerCase()) {
+                            isCorrect = true;
+                        }
+                    }
+                    
+                    let correctAnswerText = 'N/A';
+                    if(correctAnswerData) {
+                        if (q.type === 'mc') {
+                            correctAnswerText = q.options[correctAnswerData.correctAnswer];
+                        } else if (q.type === 'tf') {
+                            correctAnswerText = correctAnswerData.correctAnswer ? 'Đúng' : 'Sai';
+                        } else {
+                            correctAnswerText = correctAnswerData.correctAnswer;
+                        }
+                    }
+
+                    resultDiv.className = `p-4 rounded-lg mb-3 border-l-4 ${isCorrect ? 'correct' : 'incorrect'}`;
+                    resultDiv.innerHTML = `
+                        <p class="font-bold mb-2">Câu ${index + 1}: ${q.question}</p>
+                        <p class="text-sm">Câu trả lời của bạn: <strong class="text-text-light">${studentAnswerText}</strong></p>
+                        ${!isCorrect ? `<p class="text-sm">Đáp án đúng: <strong class="text-cyan-400">${correctAnswerText}</strong></p>` : ''}
+                    `;
+                    detailedResultsEl.appendChild(resultDiv);
+                });
+            }
+
+            function selectAnswer(selectedButton, isMultipleChoice) {
+                if (isMultipleChoice) {
+                    const buttons = answerOptions.querySelectorAll('.option-button');
+                    buttons.forEach(btn => btn.classList.remove('selected'));
+                }
+                selectedButton.classList.add('selected');
+            }
+        } // End of runQuizScript()
+    });
+    </script>
+</body>
+</html>
